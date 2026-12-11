@@ -14,7 +14,12 @@ GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 line_bot_api = LineBotApi(LINE_CHANNEL_ACCESS_TOKEN)
 handler = WebhookHandler(LINE_CHANNEL_SECRET)
 genai.configure(api_key=GEMINI_API_KEY)
-model = genai.GenerativeModel("gemini-3.5-flash-lite")
+
+# 3.5 flash lite + 开启谷歌搜索
+model = genai.GenerativeModel(
+    "gemini-3.5-flash-lite",
+    tools=[{"google_search": {}}]
+)
 
 @app.route("/callback", methods=['POST'])
 def callback():
