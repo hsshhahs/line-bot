@@ -2,8 +2,7 @@ from flask import Flask, request, abort
 from linebot import LineBotApi, WebhookHandler
 from linebot.exceptions import InvalidSignatureError
 from linebot.models import MessageEvent, TextMessage, TextSendMessage
-from google import genai
-from google.genai import types
+import google.generativeai as genai
 import os
 
 app = Flask(__name__)
@@ -14,8 +13,8 @@ GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 
 line_bot_api = LineBotApi(LINE_CHANNEL_ACCESS_TOKEN)
 handler = WebhookHandler(LINE_CHANNEL_SECRET)
-
-client = genai.Client(api_key=GEMINI_API_KEY)
+genai.configure(api_key=GEMINI_API_KEY)
+model = genai.GenerativeModel("gemini-3.5-flash-lite")
 
 @app.route("/callback", methods=['POST'])
 def callback():
@@ -33,15 +32,7 @@ def handle_message(event):
     if "@小助手" in msg:
         question = msg.replace("@小助手", "").strip()
         try:
-            res = client.models.generate_content(
-                model="gemini-3.5-flash-lite",
-                contents=question,
-                config=types.GenerateContentConfig(
-                    tools=[
-                        types.Tool(google_search=types.GoogleSearch())
-                    ]
-                )
-            )
+            res = model.generate_content(question)
             reply = res.text
         except Exception as e:
             reply = f"出错了：{str(e)}"
